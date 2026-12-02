@@ -48,6 +48,8 @@ function show(){
  $('numbers').innerHTML=table(['Input state','0','1','+','−','+i','−i'],[['Fidelity',...['0','1','+','-','+i','-i'].map(k=>f(active.values[k]))]])+'<p>Bob’s density matrix</p><pre>'+data.matrix.map(row=>row.join('      ')).join('\n')+'</pre><p>Measurement probabilities (00, 01, 10, 11): '+data.outcomes.map(f).join(' · ')+'</p>';
  $('sweepstatus').textContent='p = '+data.settings.p.toFixed(2)+'  ·  '+data.settings.model;
  showBeginner();renderWalk();
+ const paperish=Math.abs(data.settings.p-.3)<1e-9&&data.settings.e===0&&data.settings.feed;
+ document.querySelectorAll('.paper-note').forEach(n=>n.hidden=!paperish);
 }
 const pct=x=>(100*x).toFixed(1)+'%';
 // Start page: plain-language controls mapped onto the same settings form.
@@ -131,17 +133,17 @@ function loadHistory(){try{
  $('count').textContent=result.count+' entries · page '+(historyPage+1);$('newer').disabled=!historyPage;$('older').disabled=(historyPage+1)*PAGE_SIZE>=result.count;
  }catch(e){error(e.message)}}
 function route(){
- pause();const requested=location.hash.slice(1),guide=requested==='software-guide';page=guide?'theory':Object.hasOwn(pages,requested)?requested:'start';
+ pause();const requested=location.hash.slice(1),chapter=document.querySelector('#notes details[id="'+CSS.escape(requested)+'"]'),guide=!!chapter;page=guide?'theory':Object.hasOwn(pages,requested)?requested:'start';
  const [label,title,sub,list]=pages[page];$('crumb').textContent=label;$('heading').textContent=title;$('subtitle').textContent=sub;
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+page);a.setAttribute('aria-current',a.hash==='#'+page?'page':'false')});
  document.querySelectorAll('.content>section').forEach(s=>s.hidden=true);
  for(const id of list.split(' ')){const el=$(id);el.parentNode.append(el);el.hidden=false}
- if(guide)$('first-visit').hidden=true;
+ if(requested==='software-guide')$('first-visit').hidden=true;
  if(page==='history'){historyPage=0;loadHistory()}
  if(guide)openGuide();else window.scrollTo(0,0);renderCircuit()
 }
 function openGuide(){
- const guide=$('software-guide');guide.open=true;
+ const guide=document.querySelector('#notes details[id="'+CSS.escape(location.hash.slice(1))+'"]')||$('software-guide');guide.open=true;
  guide.querySelector('summary').focus({preventScroll:true});
  guide.scrollIntoView({block:'start'});
 }
@@ -171,6 +173,8 @@ $('transmit').onclick=()=>{
 for(const [button,noise] of [['moderate',.2],['high',.6]]){
  $(button).onclick=()=>{pause(true);form.elements.p.value=noise;form.elements.e.value=.1;form.elements.feed.checked=true;calculate()}
 }
+function paperPreset(){pause(true);setField('theta',90);setField('phi',0);form.elements.model.value='Independent';setField('p',.3);setField('e',0);form.elements.feed.checked=true;calculate()}
+$('paper').onclick=paperPreset;$('easy-paper').onclick=paperPreset;
 $('ideal').onclick=()=>{pause(true);form.elements.p.value=0;form.elements.e.value=0;form.elements.feed.checked=true;calculate()};
 $('example').onclick=()=>{pause(true);form.elements.theta.value=180;form.elements.model.value='Independent';form.elements.phi.value=0;form.elements.p.value=0;form.elements.e.value=.1;form.elements.feed.checked=true;calculate()};
 $('sweep').onclick=sweep;
