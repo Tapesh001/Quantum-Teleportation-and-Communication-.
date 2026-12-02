@@ -1,10 +1,9 @@
 @echo off
-setlocal
+rem Opens the Teleportation Lab in your default browser. No Python needed.
 cd /d "%~dp0"
-python -c "import sys,sqlite3; assert sys.version_info >= (3,8)" >nul 2>nul
-if not errorlevel 1 (
-    python run.py
-) else (
-    py -3 run.py
+if not exist "frontend\index.html" (
+    echo Extract the entire ZIP first, then run Launch_Model.cmd inside the extracted folder.
+    pause
+    exit /b 1
 )
-if errorlevel 1 pause
+start "" "frontend\index.html"
