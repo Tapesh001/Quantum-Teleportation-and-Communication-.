@@ -1,0 +1,31 @@
+# Builds the offline ZIP and attaches it to a GitHub Release whenever a
+# version tag such as v1.0 is pushed:   git tag v1.1 && git push origin v1.1
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Build offline ZIP
+        run: python scripts/package.py
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: downloads/Quantum_Teleportation_Animated.zip
+          generate_release_notes: true
