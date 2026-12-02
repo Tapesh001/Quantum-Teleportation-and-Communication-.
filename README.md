@@ -2,13 +2,19 @@
 
 # Quantum teleportation and communication
 
-**How well can Bob recover Alice’s qubit when their entangled pair and their classical message are imperfect?** Choose a state, introduce noise, and see the answer as an arrow on Bob’s Bloch sphere and a fidelity score. A score of **1** means Bob recovered the input exactly.
+[![Open the lab](https://img.shields.io/badge/▶_Open_the_lab-no_install-70e6cd?style=for-the-badge)](https://tapesh001.github.io/Quantum-Teleportation-and-Communication-./)
+[![Tests](https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-./actions/workflows/pages.yml/badge.svg)](https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-./actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**[▶ Open Teleportation Lab in your browser](https://tapesh001.github.io/Quantum-Teleportation-and-Communication-./)** · [First experiment](#a-result-to-reproduce) · [Research paper](#from-the-paper-to-the-project) · [Code by project part](docs/code-map.md)
+**How well can Bob recover Alice’s qubit when their entangled pair and their classical message are imperfect?** Choose a state, introduce noise, and see the answer as an arrow on Bob’s Bloch sphere and a match score. A score of **100%** means Bob recovered the input exactly; if the average over all states falls below **66.7%**, teleportation is no better than a classical method.
+
+![Demo: choosing a state and lowering entanglement quality changes Bob’s match score](docs/demo.gif)
+
+[First experiment](#a-result-to-reproduce) · [Research paper](#from-the-paper-to-the-project) · [Code by project part](docs/code-map.md) · [How to cite](CITATION.cff)
 
 ## Open the software
 
-**Online (easiest):** click the link above. It works on any laptop, tablet or phone with a modern browser. Nothing to install, no account, no Python.
+**Online (easiest):** click **Open the lab** above. It works on any laptop, tablet or phone with a modern browser. Nothing to install, no account, no Python.
 
 **Offline:** [download the ZIP](https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-./raw/refs/heads/main/downloads/Quantum_Teleportation_Animated.zip), choose **Extract All**, and double-click **index.html** (or **Launch_Model.cmd** on Windows). It opens in your browser and works without internet.
 
@@ -16,7 +22,7 @@ All calculations run inside the browser ([frontend/engine.js](frontend/engine.js
 
 ## Inside the lab
 
-![Application screenshot showing the fidelity scores, Alice and Bob’s Bloch spheres, and the teleportation circuit](docs/overview.png)
+![The Start page: state buttons, entanglement and message sliders, and Bob’s match score](docs/overview.png)
 
 *Alice’s arrow records the input. Bob’s arrow shows the calculated output. Both spheres use the same viewing angle, so you can compare lengths and directions directly; **Rotate Bob** spins his view in 3D.*
 
@@ -24,11 +30,12 @@ All calculations run inside the browser ([frontend/engine.js](frontend/engine.js
 
 | Page | What you can investigate |
 | --- | --- |
+| **Start here** | The easiest way in: pick one of six states, set entanglement quality and message reliability with sliders, read a plain-English verdict, and step through the protocol one stage at a time. Includes a **1997 experiment** preset based on the paper. |
 | **Overview** | See input fidelity, six-state mean, resource mixing and the teleportation circuit. Alice’s reference and Bob’s output have their own labeled Bloch spheres. |
 | **State simulator** | Set θ, φ, resource mixing p, per-bit error e and Bob’s corrections. Inspect the density matrix and the possible received messages given Alice’s measured bits. |
 | **Noise laboratory** | Animate a 101-point resource-noise sweep, compare independent and perfectly linked errors, and export both models to CSV. |
 | **History** | Browse saved settings and results, newest first. They are stored in your browser on your device and never uploaded. |
-| **Theory** | Start here if you are new to quantum physics. Follow one message through the protocol, read the evidence from the 1997 experiment, then reproduce the report’s noise results. |
+| **Theory** | Read this if you are new to quantum physics: a 60-second summary, short chapters and a glossary. Follow one message through the protocol, read the evidence from the 1997 experiment, then reproduce the report’s noise results. |
 
 ## A result to reproduce
 
@@ -68,3 +75,7 @@ Run the checks with `python -m unittest discover -s tests -v` (the browser-engin
 The layout takes inspiration from the [reference workspace](https://github.com/SatyaSailesh/quantum-teleportation). The noise models and calculations are those of this quantum communication project.
 
 First visit? The app offers a **Software Guide** at the foot of the page. You can revisit it in **Theory**.
+
+## License and citation
+
+Code is released under the [MIT License](LICENSE). If you use the lab in a report or class, please cite it using [CITATION.cff](CITATION.cff) (GitHub shows a **Cite this repository** button). The 1997 paper’s figures are not included in this repository and remain the property of their publisher.

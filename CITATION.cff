@@ -1,0 +1,67 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Teleportation Lab: quantum teleportation with noisy entanglement and classical messages"
+type: software
+authors:
+  - given-names: Tapesh
+    alias: Tapesh001
+repository-code: "https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-."
+url: "https://tapesh001.github.io/Quantum-Teleportation-and-Communication-./"
+license: MIT
+version: "1.0"
+date-released: "2026-12-03"
+keywords:
+  - quantum teleportation
+  - quantum communication
+  - fidelity
+  - Bloch sphere
+  - education
+abstract: >-
+  An interactive, browser-based simulator of single-qubit quantum
+  teleportation. It computes exact output states and fidelities when the
+  shared entangled resource is mixed with white noise and the two classical
+  correction bits flip independently or together, and compares the result
+  with the 2/3 classical benchmark.
+references:
+  - type: article
+    title: "Experimental quantum teleportation"
+    authors:
+      - family-names: Bouwmeester
+        given-names: Dik
+      - family-names: Pan
+        given-names: Jian-Wei
+      - family-names: Mattle
+        given-names: Klaus
+      - family-names: Eibl
+        given-names: Manfred
+      - family-names: Weinfurter
+        given-names: Harald
+      - family-names: Zeilinger
+        given-names: Anton
+    journal: Nature
+    volume: 390
+    start: 575
+    end: 579
+    year: 1997
+    doi: 10.1038/37539
+  - type: article
+    title: "Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels"
+    authors:
+      - family-names: Bennett
+        given-names: Charles H.
+      - family-names: Brassard
+        given-names: Gilles
+      - family-names: Crépeau
+        given-names: Claude
+      - family-names: Jozsa
+        given-names: Richard
+      - family-names: Peres
+        given-names: Asher
+      - family-names: Wootters
+        given-names: William K.
+    journal: Physical Review Letters
+    volume: 70
+    start: 1895
+    end: 1899
+    year: 1993
+    doi: 10.1103/PhysRevLett.70.1895
