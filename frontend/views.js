@@ -31,7 +31,9 @@ function chart(data){
  const start=data.models[name].start;
  out+=line(X(0),Y(start),X(1),Y(.5),color,3,name==='Linked'?'7 4':'')}
  for(const p of [0,.2,.4,.6,.8,1])out+=txt(X(p),181,p.toFixed(1));
- out+=txt(392,202,'Resource mixing p')+txt(228,17,'Independent',mint)+txt(530,17,'Linked','#b9a5ff');
+ out+=txt(392,202,'Resource mixing p (0 = perfect pair, 1 = pure noise)');
+ const key=(x,color,dash,label)=>line(x,14,x+26,14,color,3,dash)+txt(x+32,18,label,'#dbedf0','start');
+ out+=key(190,mint,'','Independent errors')+key(385,'#b9a5ff','7 4','Linked errors')+key(545,'#caa56b','4 4','Classical limit 2/3');
  const m=data.models[data.settings.model].mean;
  out+='<circle cx="'+X(data.settings.p)+'" cy="'+Y(m)+'" r="6" fill="'+gold+'"/>';
  return svg(760,209,out,'Six-state mean fidelity against resource mixing');

@@ -47,3 +47,17 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
 
 .paper-note{margin:12px 0 0;padding:11px 14px;border-left:3px solid var(--gold);background:#1a2a2c;border-radius:6px;font-size:14px;line-height:1.55}
 .paper-note a{color:var(--mint)}
+
+/* S5 fixes */
+/* Sidebar colour reaches the bottom of long pages */
+@media(min-width:851px){body{background:linear-gradient(90deg,var(--side) 216px,var(--line) 216px 217px,var(--bg) 217px)}}
+@media(min-width:651px) and (max-width:850px){body{background:linear-gradient(90deg,var(--side) 154px,var(--line) 154px 155px,var(--bg) 155px)}}
+.swipe-hint{display:none}
+@media(max-width:650px){
+ /* Every page fits on screen: navigation wraps into a grid instead of scrolling sideways */
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+ nav a{justify-content:center;padding:7px 4px;white-space:normal;text-align:center;line-height:1.2}
+ .swipe-hint{display:block;font-size:12px;color:var(--muted);margin:4px 0 0}
+ .bar-presets{display:flex;flex-wrap:wrap;gap:6px}
+}
+@media(max-width:650px){#plot{overflow-x:auto}#plot svg{min-width:560px}}
