@@ -1,13 +1,13 @@
 /* Interface logic. All calculations run in the browser via engine.js; no server is needed. */
 (function(){
 'use strict';
-const {sphere,chart,circuit}=window.TeleportViews,engine=window.TeleportEngine;
+const {sphere,chart,circuit,trialsChart}=window.TeleportViews,engine=window.TeleportEngine;
 const $=id=>document.getElementById(id),form=$('settings');
 const pages={
  start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','beginner walk visual'],
  overview:['Overview','Quantum teleportation','Compare Alice’s original qubit with Bob’s reconstructed state.','metrics visual jump protocol'],
- simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch details'],
- noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare visual details'],
+ simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch trials details'],
+ noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare trials loss visual details'],
  history:['History','Experiment history','Review earlier runs, sweeps, and exports saved in this browser.','history'],
  theory:['Theory','Protocol and model','The physics and assumptions behind this experiment.','notes']
 };
@@ -47,7 +47,7 @@ function show(){
  $('comparison').innerHTML=table(['Pattern','Neither flips','Both flip','Input fidelity','Six-state mean'],Object.entries(data.models).map(([name,v])=>[name,((v.patterns['00']||0)*100).toFixed(1)+'%',((v.patterns['11']||0)*100).toFixed(1)+'%',v.fidelity.toFixed(6),v.mean.toFixed(6)]));
  $('numbers').innerHTML=table(['Input state','0','1','+','−','+i','−i'],[['Fidelity',...['0','1','+','-','+i','-i'].map(k=>f(active.values[k]))]])+'<p>Bob’s density matrix</p><pre>'+data.matrix.map(row=>row.join('      ')).join('\n')+'</pre><p>Measurement probabilities (00, 01, 10, 11): '+data.outcomes.map(f).join(' · ')+'</p>';
  $('sweepstatus').textContent='p = '+data.settings.p.toFixed(2)+'  ·  '+data.settings.model;
- showBeginner();renderWalk();
+ showBeginner();renderWalk();renderTrials();renderLoss();
  const paperish=Math.abs(data.settings.p-.3)<1e-9&&data.settings.e===0&&data.settings.feed;
  document.querySelectorAll('.paper-note').forEach(n=>n.hidden=!paperish);
 }
@@ -76,6 +76,27 @@ function showBeginner(){
   +'<p class="say">'+say+'</p>'+note;
 }
 function setField(name,value){form.elements[name].value=value}
+// Finite-shot trials: results are kept only while the settings stay the same.
+let trials=null;
+const settingsKey=s=>[s.theta,s.phi,s.p,s.e,s.model,s.feed].join('|');
+function renderTrials(){
+ if(!data)return;
+ if(!trials||trials.key!==settingsKey(data.settings)){trials=null;$('trial-result').innerHTML='<p class="hint">Press <strong>Run trials</strong> to simulate individual teleportations with the current settings.</p>';return}
+ const r=trials.result,inside=r.exact>=r.low&&r.exact<=r.high,n=r.n.toLocaleString('en');
+ $('trial-result').innerHTML=trialsChart(r)+'<p>Bob’s test passed <strong>'+r.passes.toLocaleString('en')+' of '+n+'</strong> runs: measured match <strong>'+pct(r.estimate)+' ± '+(196*r.sigma).toFixed(1)+'%</strong> (95% range '+pct(r.low)+' to '+pct(r.high)+'). The exact value is <strong>'+pct(r.exact)+'</strong>'+(inside?', inside the range.':', just outside the range. That happens in about 1 run in 20; try again.')+' More runs give a narrower range: it shrinks like 1/√runs.</p>';
+}
+$('run-trials').onclick=()=>{if(!data)return;try{const n=Number($('trial-n').value),result=engine.sampleTrials(data.settings,n);
+ trials={key:settingsKey(data.settings),result};renderTrials();
+ record('Lab','Trials · '+n.toLocaleString('en')+' runs',JSON.stringify({settings:data.settings,passes:result.passes,estimate:result.estimate,low:result.low,high:result.high,exact:result.exact,outcomes:result.outcomes}))}catch(e){error(e.message)}};
+// Photon loss: delivery probability alongside the (unchanged) quality of delivered states.
+function renderLoss(){
+ if(!data)return;
+ const db=Number($('loss-db').value),d=engine.delivery(db,Number($('bell').value)),per=1000*d.probability;
+ $('loss-out').textContent=db+' dB'+(db?' (≈ '+Math.round(d.fibreKm)+' km of fibre)':'');
+ $('loss-result').innerHTML=[['Attempts that deliver a state',(100*d.probability).toPrecision(3)+'%'],['Delivered per 1,000 attempts',per>=10?Math.round(per).toLocaleString('en'):per.toPrecision(2)],['Match of each delivered state',pct(data.fidelity)]]
+  .map(([l,v])=>'<div class="metric"><span>'+l+'</span><strong>'+v+'</strong></div>').join('');
+}
+$('loss-db').oninput=renderLoss;$('bell').onchange=renderLoss;
 // Guided walkthrough: five story steps mapped onto the eight circuit stages.
 const NAMES={'0,0':'Up |0⟩','180,0':'Down |1⟩','90,0':'+X |+⟩','90,180':'−X |−⟩','90,90':'+Y |+i⟩','90,270':'−Y |−i⟩'};
 let walk=0,walkSent=null,walkReceived=null;

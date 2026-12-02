@@ -181,8 +181,83 @@
     return rows.map(r => r.join(',')).join('\r\n') + '\r\n';
   }
 
+
+  /* ---- Finite-shot trials and photon loss (S8) ---- */
+
+  /** Small seeded random generator (mulberry32) so runs can be reproduced. */
+  function seededRandom(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * Simulate n individual teleportations. Each trial picks a resource branch,
+   * Alice's measurement outcome and a message-error pattern with their exact
+   * probabilities, then Bob tests his qubit against the target state (a
+   * projective measurement onto |psi>). The pass rate estimates the fidelity.
+   */
+  function sampleTrials(data, n, random = Math.random) {
+    const s = parameters(data);
+    if (!(Number.isInteger(n) && n > 0 && n <= 1e6)) throw new Error('Choose between 1 and 1,000,000 trials.');
+    const psi = inputState(s.theta, s.phi);
+    const resources = [[1 - s.p, [C(1 / SQRT2), C(0), C(0), C(1 / SQRT2)]]];
+    for (let k = 0; k < 4; k++) resources.push([s.p / 4, [0, 1, 2, 3].map(j => C(j === k ? 1 : 0))]);
+    const events = []; // [probability, Alice outcome, received message, chance Bob's test passes]
+    for (const [rw, resource] of resources) {
+      if (rw === 0) continue;
+      let v = [];
+      for (const a of psi) for (const b of resource) v.push(mul(a, b));
+      v = hGate(cnot(v, 0, 1), 0);
+      for (let m = 0; m < 4; m++) {
+        const bob = v.slice(2 * m, 2 * m + 2), pm = abs2(bob[0]) + abs2(bob[1]);
+        if (pm < 1e-15) continue;
+        for (const [e0, e1, pe] of flipPatterns(s.e, s.model)) {
+          let b = bob.slice();
+          const r0 = (m >> 1) ^ e0, r1 = (m & 1) ^ e1;
+          if (s.feed) { if (r1) b.reverse(); if (r0) b[1] = scale(b[1], -1); }
+          const overlap = add(mul(conj(psi[0]), b[0]), mul(conj(psi[1]), b[1]));
+          events.push([rw * pm * pe, m, (r0 << 1) | r1, abs2(overlap) / pm]);
+        }
+      }
+    }
+    const outcomes = [0, 0, 0, 0], received = [0, 0, 0, 0];
+    let passes = 0;
+    for (let t = 0; t < n; t++) {
+      let r = random(), ev = events[events.length - 1];
+      for (const x of events) { if (r < x[0]) { ev = x; break; } r -= x[0]; }
+      outcomes[ev[1]]++; received[ev[2]]++;
+      if (random() < ev[3]) passes++;
+    }
+    const estimate = passes / n, sigma = Math.sqrt(Math.max(estimate * (1 - estimate), 1e-12) / n);
+    return { n, passes, estimate, sigma, low: Math.max(0, estimate - 1.96 * sigma),
+             high: Math.min(1, estimate + 1.96 * sigma), outcomes, received,
+             exact: simulate(psi, s.p, s.e, s.feed, s.model).fidelity };
+  }
+
+  /**
+   * Photon loss: only some attempts deliver a state. Bob's half of the pair
+   * crosses a channel with loss in dB, and the Bell measurement identifies a
+   * fraction of Alice's outcomes (1 = complete, as in our circuit; 1/4 = one
+   * outcome selected, as in the 1997 experiment). Delivered states keep the
+   * fidelity computed above; loss lowers how often a state arrives.
+   */
+  function delivery(lossDb, bellFraction) {
+    if (!(lossDb >= 0 && lossDb <= 100)) throw new Error('Loss must be between 0 and 100 dB.');
+    if (!(bellFraction > 0 && bellFraction <= 1)) throw new Error('Choose a Bell-measurement success fraction.');
+    const transmission = 10 ** (-lossDb / 10);
+    return { transmission, bellFraction, probability: transmission * bellFraction,
+             fibreKm: lossDb / 0.2 };
+  }
+
   const api = { STATES, ERROR_MODELS, CORRECTIONS, inputState, hGate, cnot, flipPatterns, simulate,
-                sixState, prediction, parameters, calculate, sendMessage, csv };
+                sixState, prediction, parameters, calculate, sendMessage, csv,
+                seededRandom, sampleTrials, delivery };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TeleportEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
