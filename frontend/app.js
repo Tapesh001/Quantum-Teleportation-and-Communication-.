@@ -13,7 +13,7 @@ const pages={
 };
 const icons=['<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
 document.querySelector('nav').innerHTML=Object.entries(pages).map(([id,[label]],i)=>'<a href="#'+id+'"><svg viewBox="0 0 24 24">'+icons[i]+'</svg>'+label+'</a>').join('');
-let page='',data=null,angle=0,rotate=!matchMedia('(prefers-reduced-motion: reduce)').matches,previous=0;
+let page='',data=null,angle=0,rotate=false,previous=0;
 let cursor=null,running=false,sequence=0,historyPage=0,requestId=0;
 const f=n=>Number(n).toFixed(3),vector=v=>'('+v.map(n=>f(Math.abs(n)<.0005?0:n)).join(', ')+')';
 function error(msg=''){$('error').hidden=!msg;$('error').textContent=msg}

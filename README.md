@@ -18,7 +18,7 @@ All calculations run inside the browser ([frontend/engine.js](frontend/engine.js
 
 ![Application screenshot showing the fidelity scores, Alice and Bob’s Bloch spheres, and the teleportation circuit](docs/overview.png)
 
-*Alice’s arrow records the input. Bob’s arrow shows the calculated output. Click **Align views** to compare their lengths and directions.*
+*Alice’s arrow records the input. Bob’s arrow shows the calculated output. Both spheres use the same viewing angle, so you can compare lengths and directions directly; **Rotate Bob** spins his view in 3D.*
 
 ### Choose a page
 
@@ -43,7 +43,7 @@ In **Noise laboratory**, select **Try 10% comparison**. This prepares |1⟩ with
 
 > **What the result tells you:** Testing only the chosen input gives the same score for both error patterns. The six-state average reveals a difference because the other input states respond differently to those errors.
 
-Move the pointer across the noise graph to preview both mean fidelities at any resource setting. The gold dot marks the calculated experiment. Each point in a sweep is a separate calculation. The rotation of Bob’s sphere changes the camera angle. Select **Align views** to compare both vectors from the same angle.
+Move the pointer across the noise graph to preview both mean fidelities at any resource setting. The gold dot marks the calculated experiment. Each point in a sweep is a separate calculation. Rotating Bob’s sphere (optional) changes only the camera angle; **Align views** stops it.
 
 ## From the paper to the project
 
