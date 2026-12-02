@@ -61,3 +61,20 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
  .bar-presets{display:flex;flex-wrap:wrap;gap:6px}
 }
 @media(max-width:650px){#plot{overflow-x:auto}#plot svg{min-width:560px}}
+/* S6: Theory summary cards, chapter subtitles and glossary tooltips */
+.key-ideas{margin:18px 0 22px}
+.key-ideas h2{margin-bottom:10px}
+.idea-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.idea{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:#0f202d;color:var(--text);text-decoration:none;font-size:14px;line-height:1.5}
+.idea b{display:block;color:var(--mint);margin-bottom:3px;font-size:15px}
+.idea:hover{border-color:var(--mint)}
+.theory summary .sub{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px}
+.theory summary .sub small{margin-left:6px}
+.glossary{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:8px 0}
+.glossary dt{font-weight:650;color:var(--mint)}
+.glossary dd{margin:0;color:#d6e6ea}
+.term{border-bottom:1px dotted var(--mint);cursor:help;position:relative}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);z-index:5;width:max-content;max-width:min(280px,78vw);padding:8px 10px;border-radius:7px;background:#06131c;border:1px solid #3b5a6a;color:var(--text);font-size:13px;font-weight:400;line-height:1.45;white-space:normal;box-shadow:0 6px 18px #0008}
+@media(max-width:850px){.idea-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.idea-grid{grid-template-columns:1fr}.glossary{grid-template-columns:1fr}.glossary dd{margin-bottom:8px}}
+.theory .idea{color:#d6e6ea}.theory .idea b{color:var(--mint)}

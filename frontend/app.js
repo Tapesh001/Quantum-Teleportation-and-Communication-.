@@ -265,6 +265,51 @@ $('theory-chapter').addEventListener('change',event=>{
  chapter.scrollIntoView({block:'start'});
  event.target.selectedIndex=0;
 });
+
+// Glossary: hover or tap a dotted word for a short definition. The same list fills the Theory glossary.
+const GLOSSARY=[
+ ['qubit','The quantum version of a bit. It can be 0, 1, or a superposition of both, pictured as an arrow on the Bloch sphere.'],
+ ['superposition','A combination of 0 and 1 at once, with amplitudes that set the measurement probabilities and a relative phase.'],
+ ['Bloch sphere','A sphere used to picture a qubit’s state. Pure states sit on the surface; mixed (noisy) states sit inside.'],
+ ['relative phase','The angle φ between the 0 and 1 parts of a qubit. It does not change 0/1 probabilities but changes X and Y measurements.'],
+ ['entangled','Two qubits whose joint state cannot be described as two separate states. Measuring one is correlated with the other.'],
+ ['Bell pair','A maximally entangled pair of qubits, here (|00⟩ + |11⟩)/√2. It is the resource teleportation uses up.'],
+ ['Bell state','One of four maximally entangled two-qubit states. A Bell measurement tells which of the four you have.'],
+ ['CNOT','Controlled-NOT gate: flips the target qubit only when the control qubit is 1.'],
+ ['Hadamard','The H gate. It turns |0⟩ into an equal superposition of 0 and 1 (and back).'],
+ ['fidelity','How closely Bob’s qubit matches Alice’s original state: 1 is a perfect match, 0.5 is a random guess.'],
+ ['density matrix','A 2×2 table describing a qubit that may be noisy (mixed). It predicts every measurement result.'],
+ ['classical benchmark','66.7% (2/3): the best average match possible without entanglement, by measuring the qubit and sending a description.'],
+ ['feedforward','Using Alice’s measurement bits to choose Bob’s correction. Without it, Bob’s qubit is random.'],
+ ['polarization','The orientation of light’s electric field. In the 1997 experiment it carried the photon’s qubit.'],
+ ['visibility','The contrast of a dip in detector counts. It is not the same as fidelity or success probability.'],
+ ['resource mixing','The parameter p: the fraction of Alice and Bob’s shared pair replaced by pure noise.'],
+];
+function addGlossary(){
+ const list=$('glossary-list');
+ if(list&&!list.childElementCount)list.innerHTML=GLOSSARY.map(([t,d])=>'<dt>'+t+'</dt><dd>'+d+'</dd>').join('');
+ const skip='a,summary,h1,h2,h3,code,th,button,label,option,select,dt,dd,.term,.idea,pre,kbd';
+ const roots=[...document.querySelectorAll('#notes > p, #notes details, #beginner .hint, #beginner small')];
+ for(const root of roots){
+  const used=new Set();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(skip)||n.parentElement.closest('details')!==(root.matches('details')?root:n.parentElement.closest('details'))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(let node of nodes){
+   for(const [term,tip] of GLOSSARY){
+    if(used.has(term))continue;
+    const match=new RegExp('\\b'+term.replace(/ /g,'\\s')+'s?\\b','i').exec(node.nodeValue);
+    if(!match)continue;
+    used.add(term);
+    const after=node.splitText(match.index),rest=after.splitText(match[0].length),span=document.createElement('span');
+    span.className='term';span.tabIndex=0;span.dataset.tip=tip;span.textContent=after.nodeValue;after.replaceWith(span);
+    node=rest;
+   }
+  }
+ }
+}
+addGlossary();
+document.querySelectorAll('#notes details').forEach(d=>{const sub=d.querySelector('summary .sub');if(!sub||d.id==='glossary')return;
+ const words=d.textContent.split(/\s+/).length,min=Math.max(1,Math.round(words/200));sub.insertAdjacentHTML('beforeend','<small>· '+min+' min read</small>')});
 // Start-up runs last, after every helper above has been defined.
 route();calculate();requestAnimationFrame(frame);
 })();
