@@ -4,21 +4,15 @@
 
 **How well can Bob recover Alice’s qubit when their entangled pair and their classical message are imperfect?** Choose a state, introduce noise, and see the answer as an arrow on Bob’s Bloch sphere and a fidelity score. A score of **1** means Bob recovered the input exactly.
 
-**[Download Teleportation Lab for Windows ↓](https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-./raw/refs/heads/main/downloads/Quantum_Teleportation_Animated.zip)** · [First experiment](#a-result-to-reproduce) · [Research paper](#from-the-paper-to-the-project) · [Code by project part](docs/code-map.md)
+**[▶ Open Teleportation Lab in your browser](https://tapesh001.github.io/Quantum-Teleportation-and-Communication-./)** · [First experiment](#a-result-to-reproduce) · [Research paper](#from-the-paper-to-the-project) · [Code by project part](docs/code-map.md)
 
 ## Open the software
 
-1. Install Python 3.8 or newer and have a modern desktop browser available.
-2. Download the ZIP above and **extract all files**.
-3. On Windows, double-click **Launch_Model.cmd**. Your default browser opens the lab. Keep the launcher window open during your session and press Ctrl+C there to stop the local server.
+**Online (easiest):** click the link above. It works on any laptop, tablet or phone with a modern browser. Nothing to install, no account, no Python.
 
-From a checkout or an extracted ZIP you can also run:
+**Offline:** [download the ZIP](https://github.com/Tapesh001/Quantum-Teleportation-and-Communication-./raw/refs/heads/main/downloads/Quantum_Teleportation_Animated.zip), choose **Extract All**, and double-click **index.html** (or **Launch_Model.cmd** on Windows). It opens in your browser and works without internet.
 
-```bash
-python run.py
-```
-
-The terminal prints the local address if the browser does not open automatically. The application uses standard-library Python, local HTML, CSS and JavaScript. No package installation, cloud account or internet connection is needed for simulation.
+All calculations run inside the browser ([frontend/engine.js](frontend/engine.js)). The original Python engine ([backend/engine.py](backend/engine.py)) is kept as the reference implementation, and an automated test checks that both engines give the same numbers.
 
 ## Inside the lab
 
@@ -33,7 +27,7 @@ The terminal prints the local address if the browser does not open automatically
 | **Overview** | See input fidelity, six-state mean, resource mixing and the teleportation circuit. Alice’s reference and Bob’s output have their own labeled Bloch spheres. |
 | **State simulator** | Set θ, φ, resource mixing p, per-bit error e and Bob’s corrections. Inspect the density matrix and the possible received messages given Alice’s measured bits. |
 | **Noise laboratory** | Animate a 101-point resource-noise sweep, compare independent and perfectly linked errors, and export both models to CSV. |
-| **History** | Browse saved settings and results, newest first. Browser and desktop interfaces use the same local SQLite journal. |
+| **History** | Browse saved settings and results, newest first. They are stored in your browser on your device and never uploaded. |
 | **Theory** | Start here if you are new to quantum physics. Follow one message through the protocol, read the evidence from the 1997 experiment, then reproduce the report’s noise results. |
 
 ## A result to reproduce
@@ -61,15 +55,15 @@ With independent 10% bit errors, increasing resource mixing from **0.20** to **0
 
 | Directory | Contents |
 | --- | --- |
-| [frontend](frontend/) | Responsive browser workspace, circuit, Bloch spheres and charts |
-| [backend](backend/) | Numerical engine, local HTTP service, history and CSV calculations |
-| [desktop](desktop/) | Optional Tkinter lab and history viewer, using the same backend engine |
-| [tests](tests/) | Reproducible numerical checks |
+| [frontend](frontend/) | The complete lab: browser simulation engine, circuit, Bloch spheres, charts and history |
+| [backend](backend/) | Reference Python engine (used by the tests and desktop app) and an optional local server (`python run.py`) |
+| [desktop](desktop/) | Optional Tkinter lab and history viewer, using the Python engine |
+| [tests](tests/) | Reproducible numerical checks, including Python-vs-browser engine agreement |
 | [docs](docs/) | Model assumptions, references, part-by-part code guide and interface screenshot |
 | [scripts](scripts/) | Build the downloadable offline package |
 | [downloads](downloads/) | Ready-to-extract project ZIP |
 
-Run the checks with `python -m unittest discover -s tests -v`. To launch the optional Tk interface, use `python desktop/teleportation_model.py`. Desktop inputs, results and corrections follow the same model as the browser interface.
+Run the checks with `python -m unittest discover -s tests -v` (the browser-engine comparison needs [Node.js](https://nodejs.org/); it is skipped otherwise). GitHub Actions runs the same checks on every push and publishes the lab to GitHub Pages. To launch the optional Tk interface, use `python desktop/teleportation_model.py`. Desktop inputs, results and corrections follow the same model as the browser interface.
 
 The layout takes inspiration from the [reference workspace](https://github.com/SatyaSailesh/quantum-teleportation). The noise models and calculations are those of this quantum communication project.
 

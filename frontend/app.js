@@ -1,10 +1,13 @@
-import {sphere,chart,circuit} from './views.js';
+/* Interface logic. All calculations run in the browser via engine.js; no server is needed. */
+(function(){
+'use strict';
+const {sphere,chart,circuit}=window.TeleportViews,engine=window.TeleportEngine;
 const $=id=>document.getElementById(id),form=$('settings');
 const pages={
  overview:['Overview','Quantum teleportation','Compare Alice’s original qubit with Bob’s reconstructed state.','metrics visual jump protocol'],
  simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch details'],
  noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare visual details'],
- history:['History','Experiment history','Review earlier runs, sweeps, and exports saved on this computer.','history'],
+ history:['History','Experiment history','Review earlier runs, sweeps, and exports saved in this browser.','history'],
  theory:['Theory','Protocol and model','The physics and assumptions behind this experiment.','notes']
 };
 const icons=['<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
@@ -13,8 +16,17 @@ let page='',data=null,angle=0,rotate=!matchMedia('(prefers-reduced-motion: reduc
 let cursor=null,running=false,sequence=0,historyPage=0,requestId=0;
 const f=n=>Number(n).toFixed(3),vector=v=>'('+v.map(n=>f(Math.abs(n)<.0005?0:n)).join(', ')+')';
 function error(msg=''){$('error').hidden=!msg;$('error').textContent=msg}
-async function api(url,options){const r=await fetch(url,options);if(!r.ok){let v=await r.json().catch(()=>({}));throw Error(v.error||'The local server could not complete the request.')}return r}
-const post=d=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+// Saved activity lives in this browser's local storage (newest last). It never leaves the device.
+const HISTORY_KEY='teleportation_lab_history',HISTORY_LIMIT=300,PAGE_SIZE=30;
+const storage={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}};
+function readHistory(){try{const rows=JSON.parse(storage.get(HISTORY_KEY)||'[]');return Array.isArray(rows)?rows:[]}catch{return []}}
+function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0'),o=-d.getTimezoneOffset();
+ return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+(o>=0?'+':'-')+z(Math.floor(Math.abs(o)/60))+':'+z(Math.abs(o)%60)}
+function record(area,title,detail){
+ const rows=readHistory();rows.push([stamp(),area,title,detail]);
+ // Drop the oldest entries if storage is full or the list is long.
+ while(rows.length>HISTORY_LIMIT||(!storage.set(HISTORY_KEY,JSON.stringify(rows))&&rows.length>1))rows.shift();
+}
 function settings(){return Object.fromEntries([...['theta','phi','p','e'].map(k=>[k,Number(form.elements[k].value)]),['model',form.elements.model.value],['feed',form.elements.feed.checked]])}
 function table(head,rows){return '<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
 let circuitTimer, sampled=null;
@@ -34,7 +46,9 @@ function show(){
 }
 function pause(reset=false){running=false;sequence++;if(reset)cursor=null;$('sweep').textContent=cursor===null?'Start sweep':cursor>=100?'Replay sweep':'Resume sweep'}
 async function calculate(isSweep=false){if(!form.reportValidity())return false;const id=++requestId;
- try{const result=await(await api('/api/run',post({...settings(),sweep:isSweep}))).json();if(id!==requestId)return false;data=result;sampled=null;error();show();return true}catch(e){error(e.message);return false}}
+ try{const input=settings(),result=engine.calculate(input);if(id!==requestId)return false;
+ record(isSweep?'Sweep':'Lab',result.settings.model+' · p = '+input.p+' · e = '+input.e,JSON.stringify(result,null,2));
+ data=result;sampled=null;error();show();return true}catch(e){error(e.message);return false}}
 async function sweep(){
  if(running){pause();return}if(!form.reportValidity())return;
  running=true;const token=++sequence;$('sweep').textContent='Pause sweep';
@@ -44,11 +58,13 @@ async function sweep(){
   await new Promise(resolve=>setTimeout(resolve,95))
  }if(sequence===token)pause()
 }
-async function loadHistory(){try{
- const result=await(await api('/api/history?page='+historyPage)).json();$('events').replaceChildren();
+function loadHistory(){try{
+ const all=readHistory().reverse(),count=all.length;historyPage=Math.max(0,Math.min(historyPage,Math.floor(Math.max(count-1,0)/PAGE_SIZE)));
+ const result={count,rows:all.slice(historyPage*PAGE_SIZE,(historyPage+1)*PAGE_SIZE)};$('events').replaceChildren();
+ if(!count)$('events').textContent='Nothing saved yet. Press Calculate on the State simulator page and your runs will appear here.';
  for(const [stamp,area,title,detail] of result.rows){const item=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');
  summary.textContent=stamp.slice(0,19)+'   ·   '+area+'   ·   '+title;pre.textContent=detail;item.append(summary,pre);$('events').append(item)}
- $('count').textContent=result.count+' entries · page '+(historyPage+1);$('newer').disabled=!historyPage;$('older').disabled=(historyPage+1)*30>=result.count;
+ $('count').textContent=result.count+' entries · page '+(historyPage+1);$('newer').disabled=!historyPage;$('older').disabled=(historyPage+1)*PAGE_SIZE>=result.count;
  }catch(e){error(e.message)}}
 function route(){
  pause();const requested=location.hash.slice(1),guide=requested==='software-guide';page=guide?'theory':Object.hasOwn(pages,requested)?requested:'overview';
@@ -65,12 +81,8 @@ function openGuide(){
  guide.querySelector('summary').focus({preventScroll:true});
  guide.scrollIntoView({block:'start'});
 }
-// The launcher uses a different port each run. A host cookie remembers visits across ports.
-const visitorCookie='teleportation_lab_guide_seen=1';
-if(!document.cookie.split(';').some(item=>item.trim()===visitorCookie)){
- document.cookie=visitorCookie+'; Max-Age=34560000; Path=/; SameSite=Strict';
- $('first-visit').hidden=false;
-}
+// Show the Software Guide prompt on a visitor's first visit only.
+if(!storage.get('teleportation_lab_guide_seen')){storage.set('teleportation_lab_guide_seen','1');$('first-visit').hidden=false}
 $('guide-pin').addEventListener('click',()=>{if(location.hash==='#software-guide')openGuide()});
 function frame(t){
  if(data&&!document.hidden&&!$('visual').hidden&&t-previous>=40){
@@ -82,12 +94,11 @@ form.onsubmit=e=>{e.preventDefault();pause(true);calculate()};
 form.oninput=()=>pause(true);
 $('rotate').onclick=()=>{rotate=!rotate;angle=0;show()};
 $('measured').onchange=()=>{sampled=null;branches();renderCircuit()};
-$('transmit').onclick=async()=>{
+$('transmit').onclick=()=>{
  if(!data)return;
  try{
- const snapshot=data,sent=$('measured').value;
- const result=await(await api('/api/message',post({...snapshot.settings,sent}))).json();
- if(snapshot!==data||sent!==$('measured').value)return;
+ const sent=$('measured').value,result=engine.sendMessage(data.settings,sent);
+ record('Lab','Classical message',JSON.stringify({...result,e:data.settings.e,model:data.settings.model}));
  sampled=result.received;renderCircuit();
  $('receipt').textContent='Sent '+result.sent+'  →  Received '+result.received+'  ·  Correction: '+result.correction;
  $('receipt').animate([{opacity:.2,transform:'translateX(-8px)'},{opacity:1,transform:'translateX(0)'}],{duration:280});
@@ -99,7 +110,8 @@ for(const [button,noise] of [['moderate',.2],['high',.6]]){
 $('ideal').onclick=()=>{pause(true);form.elements.p.value=0;form.elements.e.value=0;form.elements.feed.checked=true;calculate()};
 $('example').onclick=()=>{pause(true);form.elements.theta.value=180;form.elements.model.value='Independent';form.elements.phi.value=0;form.elements.p.value=0;form.elements.e.value=.1;form.elements.feed.checked=true;calculate()};
 $('sweep').onclick=sweep;
-$('csv').onclick=async()=>{pause();if(!form.reportValidity())return;try{const blob=await(await api('/api/csv',post(settings()))).blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='teleportation-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){error(e.message)}};
+$('csv').onclick=()=>{pause();if(!form.reportValidity())return;try{const input=settings(),blob=new Blob([engine.csv(input)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='teleportation-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ record('Export','CSV generated','606 rows · e = '+input.e+' · corrections = '+(input.feed?'True':'False'))}catch(e){error(e.message)}};
 $('refresh').onclick=()=>{historyPage=0;loadHistory()};$('older').onclick=()=>{historyPage++;loadHistory()};$('newer').onclick=()=>{historyPage--;loadHistory()};
 window.addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
 function renderCircuit(){
@@ -186,3 +198,4 @@ $('theory-chapter').addEventListener('change',event=>{
  chapter.scrollIntoView({block:'start'});
  event.target.selectedIndex=0;
 });
+})();

@@ -1,5 +1,8 @@
+/* Drawing helpers: Bloch spheres (canvas), noise chart and circuit (SVG). */
+(function(){
+'use strict';
 const mint='#70e6cd',gold='#ffd28d',muted='#a2b7c5';
-export function sphere(canvas,v,angle,bob){
+function sphere(canvas,v,angle,bob){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const d=Math.min(devicePixelRatio,2);
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
@@ -21,7 +24,7 @@ export function sphere(canvas,v,angle,bob){
 const svg=(w,h,body,label)=>'<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 const line=(x,y,a,b,color,width=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
 const txt=(x,y,s,color=muted,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="'+anchor+'" font-family="system-ui" font-size="13">'+s+'</text>';
-export function chart(data){
+function chart(data){
  const Y=f=>158-(f-.3)*190,X=p=>58+665*p;
  let out='';for(const f of [.4,.5,2/3,.8,1])out+=line(58,Y(f),723,Y(f),f===2/3?'#caa56b':'#304958',1,'4 4')+txt(49,Y(f)+4,f.toFixed(3),muted,'end');
  for(const [name,color] of [['Independent',mint],['Linked','#b9a5ff']]){
@@ -33,7 +36,7 @@ export function chart(data){
  out+='<circle cx="'+X(data.settings.p)+'" cy="'+Y(m)+'" r="6" fill="'+gold+'"/>';
  return svg(760,209,out,'Six-state mean fidelity against resource mixing');
 }
-export function circuit(feed,received,step){
+function circuit(feed,received,step){
  let s='';const ys=[37,84,131];
  for(let i=0;i<3;i++)s+=txt(45,ys[i]+4,['q0 · input','q1 · Alice','q2 · Bob'][i])+line(85,ys[i],730,ys[i],'#426373');
  function gate(x,y,symbol,on=true){return '<rect x="'+(x-15)+'" y="'+(y-15)+'" width="30" height="30" rx="5" fill="'+(on?'#1d4546':'#283340')+'" stroke="'+(on?mint:muted)+'"/>'+txt(x,y+5,symbol,on?mint:muted)}
@@ -44,3 +47,5 @@ export function circuit(feed,received,step){
  s+=stage(5,line(503,84,591,84,gold,1,'3 3')+line(591,84,591,115,gold,1,'3 3'))+stage(4,gate(467,37,'M')+gate(503,84,'M'))+stage(6,gate(591,131,'X',feed&&received[1]==='1'))+stage(7,gate(672,131,'Z',feed&&received[0]==='1'));
  return svg(760,161,s,'Teleportation circuit from input preparation to conditional correction');
 }
+window.TeleportViews={sphere,chart,circuit};
+})();
