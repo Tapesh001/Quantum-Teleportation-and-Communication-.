@@ -4,13 +4,14 @@
 const {sphere,chart,circuit}=window.TeleportViews,engine=window.TeleportEngine;
 const $=id=>document.getElementById(id),form=$('settings');
 const pages={
+ start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','beginner visual'],
  overview:['Overview','Quantum teleportation','Compare Alice’s original qubit with Bob’s reconstructed state.','metrics visual jump protocol'],
  simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch details'],
  noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare visual details'],
  history:['History','Experiment history','Review earlier runs, sweeps, and exports saved in this browser.','history'],
  theory:['Theory','Protocol and model','The physics and assumptions behind this experiment.','notes']
 };
-const icons=['<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
+const icons=['<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
 document.querySelector('nav').innerHTML=Object.entries(pages).map(([id,[label]],i)=>'<a href="#'+id+'"><svg viewBox="0 0 24 24">'+icons[i]+'</svg>'+label+'</a>').join('');
 let page='',data=null,angle=0,rotate=!matchMedia('(prefers-reduced-motion: reduce)').matches,previous=0;
 let cursor=null,running=false,sequence=0,historyPage=0,requestId=0;
@@ -22,6 +23,9 @@ const storage={get(key){try{return localStorage.getItem(key)}catch{return null}}
 function readHistory(){try{const rows=JSON.parse(storage.get(HISTORY_KEY)||'[]');return Array.isArray(rows)?rows:[]}catch{return []}}
 function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0'),o=-d.getTimezoneOffset();
  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+(o>=0?'+':'-')+z(Math.floor(Math.abs(o)/60))+':'+z(Math.abs(o)%60)}
+let pendingRecord=null;
+// Live updates (slider drags, typing) save one entry once the user pauses, not one per movement.
+function recordLater(area,title,detail){clearTimeout(pendingRecord);pendingRecord=setTimeout(()=>record(area,title,detail),900)}
 function record(area,title,detail){
  const rows=readHistory();rows.push([stamp(),area,title,detail]);
  // Drop the oldest entries if storage is full or the list is long.
@@ -43,11 +47,41 @@ function show(){
  $('comparison').innerHTML=table(['Pattern','Neither flips','Both flip','Input fidelity','Six-state mean'],Object.entries(data.models).map(([name,v])=>[name,((v.patterns['00']||0)*100).toFixed(1)+'%',((v.patterns['11']||0)*100).toFixed(1)+'%',v.fidelity.toFixed(6),v.mean.toFixed(6)]));
  $('numbers').innerHTML=table(['Input state','0','1','+','−','+i','−i'],[['Fidelity',...['0','1','+','-','+i','-i'].map(k=>f(active.values[k]))]])+'<p>Bob’s density matrix</p><pre>'+data.matrix.map(row=>row.join('      ')).join('\n')+'</pre><p>Measurement probabilities (00, 01, 10, 11): '+data.outcomes.map(f).join(' · ')+'</p>';
  $('sweepstatus').textContent='p = '+data.settings.p.toFixed(2)+'  ·  '+data.settings.model;
+ showBeginner();
 }
+const pct=x=>(100*x).toFixed(1)+'%';
+// Start page: plain-language controls mapped onto the same settings form.
+function showBeginner(){
+ const {theta,phi,p,e,feed}=data.settings,active=data.models[data.settings.model];
+ const q=Math.round(100*(1-p)),r=Math.round(100*(1-e));
+ if(document.activeElement!==$('quality'))$('quality').value=q;
+ if(document.activeElement!==$('reliability'))$('reliability').value=Math.max(50,r);
+ $('quality-out').textContent=q+'%';$('reliability-out').textContent=r+'%';$('easy-feed').checked=feed;
+ document.querySelectorAll('.state-picks button').forEach(b=>{
+  const same=Math.abs(b.dataset.theta-theta)<1e-9&&(Math.abs(((b.dataset.phi-phi)%360+360)%360)<1e-9||theta%180===0);
+  b.classList.toggle('chosen',same);b.setAttribute('aria-pressed',same)});
+ const F=data.fidelity,m=active.mean,classical=2/3;
+ let tone,say;
+ if(!feed){tone='bad';say='Without Alice’s two bits, Bob’s qubit is completely random (50% match for every state). Entanglement alone carries no message, so nothing travels faster than light.'}
+ else if(m>.9995){tone='good';say='Perfect teleportation: Bob now holds exactly the state Alice chose, for every possible state.'}
+ else if(m>classical+1e-9){tone='good';say='Better than classical: averaged over all directions Bob matches '+pct(m)+', above the 66.7% that any method without entanglement can reach.'}
+ else if(Math.abs(m-classical)<=1e-9){tone='warn';say='Exactly at the classical limit: averaged over all directions Bob matches 66.7%, no better than measuring the qubit and phoning Bob a description.'}
+ else{tone='bad';say='No quantum advantage: averaged over all directions Bob matches only '+pct(m)+', below the 66.7% classical limit. A method without entanglement would do at least as well.'}
+ const note=feed&&Math.abs(F-m)>.0005?'<p class="hint">This state scores '+pct(F)+'; the average is '+pct(m)+'. Some directions are hit harder by message errors than others.</p>':'';
+ $('verdict').className='verdict '+tone;
+ $('verdict').innerHTML='<div class="score"><span>Bob’s qubit matches Alice’s state</span><strong>'+pct(F)+'</strong></div>'
+  +'<div class="meter" role="img" aria-label="Match '+pct(F)+', classical limit 66.7%"><div class="fill" style="width:'+(100*Math.max(0,Math.min(1,F)))+'%"></div><div class="limit"><span>classical limit</span></div></div>'
+  +'<p class="say">'+say+'</p>'+note;
+}
+function setField(name,value){form.elements[name].value=value}
+document.querySelectorAll('.state-picks button').forEach(b=>b.onclick=()=>{pause(true);setField('theta',b.dataset.theta);setField('phi',b.dataset.phi);calculate()});
+$('quality').oninput=()=>{pause(true);$('quality-out').textContent=$('quality').value+'%';setField('p',(1-$('quality').value/100).toFixed(2));calculate()};
+$('reliability').oninput=()=>{pause(true);$('reliability-out').textContent=$('reliability').value+'%';setField('e',(1-$('reliability').value/100).toFixed(2));calculate()};
+$('easy-feed').onchange=()=>{pause(true);form.elements.feed.checked=$('easy-feed').checked;calculate()};
 function pause(reset=false){running=false;sequence++;if(reset)cursor=null;$('sweep').textContent=cursor===null?'Start sweep':cursor>=100?'Replay sweep':'Resume sweep'}
 async function calculate(isSweep=false){if(!form.reportValidity())return false;const id=++requestId;
  try{const input=settings(),result=engine.calculate(input);if(id!==requestId)return false;
- record(isSweep?'Sweep':'Lab',result.settings.model+' · p = '+input.p+' · e = '+input.e,JSON.stringify(result,null,2));
+ (isSweep?record:recordLater)(isSweep?'Sweep':'Lab',result.settings.model+' · p = '+input.p+' · e = '+input.e,JSON.stringify(result,null,2));
  data=result;sampled=null;error();show();return true}catch(e){error(e.message);return false}}
 async function sweep(){
  if(running){pause();return}if(!form.reportValidity())return;
@@ -67,7 +101,7 @@ function loadHistory(){try{
  $('count').textContent=result.count+' entries · page '+(historyPage+1);$('newer').disabled=!historyPage;$('older').disabled=(historyPage+1)*PAGE_SIZE>=result.count;
  }catch(e){error(e.message)}}
 function route(){
- pause();const requested=location.hash.slice(1),guide=requested==='software-guide';page=guide?'theory':Object.hasOwn(pages,requested)?requested:'overview';
+ pause();const requested=location.hash.slice(1),guide=requested==='software-guide';page=guide?'theory':Object.hasOwn(pages,requested)?requested:'start';
  const [label,title,sub,list]=pages[page];$('crumb').textContent=label;$('heading').textContent=title;$('subtitle').textContent=sub;
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+page);a.setAttribute('aria-current',a.hash==='#'+page?'page':'false')});
  document.querySelectorAll('.content>section').forEach(s=>s.hidden=true);
@@ -91,7 +125,7 @@ function frame(t){
  }requestAnimationFrame(frame)
 }
 form.onsubmit=e=>{e.preventDefault();pause(true);calculate()};
-form.oninput=()=>pause(true);
+form.oninput=()=>{pause(true);if(form.checkValidity())calculate()};
 $('rotate').onclick=()=>{rotate=!rotate;angle=0;show()};
 $('measured').onchange=()=>{sampled=null;branches();renderCircuit()};
 $('transmit').onclick=()=>{
@@ -139,7 +173,6 @@ function renderCircuit(){
  paint(matchMedia('(prefers-reduced-motion: reduce)').matches?7:0);
 }
 $('replay-circuit').onclick=renderCircuit;
-route();calculate();requestAnimationFrame(frame);
 
 
 const noisePlot=$('plot');
@@ -198,4 +231,6 @@ $('theory-chapter').addEventListener('change',event=>{
  chapter.scrollIntoView({block:'start'});
  event.target.selectedIndex=0;
 });
+// Start-up runs last, after every helper above has been defined.
+route();calculate();requestAnimationFrame(frame);
 })();
