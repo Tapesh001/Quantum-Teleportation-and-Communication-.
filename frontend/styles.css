@@ -44,3 +44,6 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
 .walk-dots span.done{background:#3d8f80}.walk-dots span.on{background:var(--mint)}
 #walk-circuit svg{display:block;width:100%;height:auto}
 @media(max-width:650px){#walk-circuit{overflow-x:auto}#walk-circuit svg{min-width:540px}}
+
+.paper-note{margin:12px 0 0;padding:11px 14px;border-left:3px solid var(--gold);background:#1a2a2c;border-radius:6px;font-size:14px;line-height:1.55}
+.paper-note a{color:var(--mint)}
