@@ -33,7 +33,7 @@ All calculations run inside the browser ([frontend/engine.js](frontend/engine.js
 | **Start here** | The easiest way in: pick one of six states, set entanglement quality and message reliability with sliders, read a plain-English verdict, and step through the protocol one stage at a time. Includes a **1997 experiment** preset based on the paper. |
 | **Overview** | See input fidelity, six-state mean, resource mixing and the teleportation circuit. Alice’s reference and Bob’s output have their own labeled Bloch spheres. |
 | **State simulator** | Set θ, φ, resource mixing p, per-bit error e and Bob’s corrections. Inspect the density matrix and the possible received messages given Alice’s measured bits. |
-| **Noise laboratory** | Animate a 101-point resource-noise sweep, compare independent and perfectly linked errors, and export both models to CSV. |
+| **Noise laboratory** | Animate a 101-point resource-noise sweep, compare independent and perfectly linked errors, and export both models to CSV. **Run many teleportations** simulates 100 to 100,000 individual runs with a 95% range, and **Photon loss** shows how often a state arrives for a given fibre loss and Bell-measurement type. |
 | **History** | Browse saved settings and results, newest first. They are stored in your browser on your device and never uploaded. |
 | **Theory** | Read this if you are new to quantum physics: a 60-second summary, short chapters and a glossary. Follow one message through the protocol, read the evidence from the 1997 experiment, then reproduce the report’s noise results. |
 

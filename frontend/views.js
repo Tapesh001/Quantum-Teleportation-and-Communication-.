@@ -49,5 +49,20 @@ function circuit(feed,received,step){
  s+=stage(5,line(503,84,591,84,gold,1,'3 3')+line(591,84,591,115,gold,1,'3 3'))+stage(4,gate(467,37,'M')+gate(503,84,'M'))+stage(6,gate(591,131,'X',feed&&received[1]==='1'))+stage(7,gate(672,131,'Z',feed&&received[0]==='1'));
  return svg(760,161,s,'Teleportation circuit from input preparation to conditional correction');
 }
-window.TeleportViews={sphere,chart,circuit};
+function trialsChart(r){
+ // Left: how often each of Alice's outcomes occurred. Right: measured match with 95% range vs the exact value.
+ let out='';const max=Math.max(...r.outcomes,r.n/4)*1.15,base=150;
+ out+=txt(150,16,'Alice’s measurement results','#dbedf0');
+ r.outcomes.forEach((c,i)=>{const h=110*c/max,x=50+i*55;out+='<rect x="'+x+'" y="'+(base-h)+'" width="38" height="'+h+'" rx="3" fill="#2f8f80"/>'+txt(x+19,base+16,['00','01','10','11'][i])+txt(x+19,base-h-5,c.toLocaleString('en'),'#dbedf0')});
+ out+=line(44,base-110*(r.n/4)/max,272,base-110*(r.n/4)/max,gold,1,'4 4')+txt(300,base-110*(r.n/4)/max+4,'25%',gold);
+ const X=f=>380+350*f,y=95;
+ out+=txt(555,16,'Bob’s match: measured vs exact','#dbedf0');
+ out+=line(X(0),y,X(1),y,'#426373',2);for(const f of [0,.25,.5,.75,1])out+=line(X(f),y-4,X(f),y+4,'#426373')+txt(X(f),y+22,Math.round(100*f)+'%');
+ out+=line(X(2/3),y-30,X(2/3),y+8,'#caa56b',1,'4 4')+txt(X(2/3),y-35,'classical 66.7%','#caa56b');
+ out+='<rect x="'+X(r.low)+'" y="'+(y-9)+'" width="'+Math.max(2,X(r.high)-X(r.low))+'" height="18" rx="4" fill="#70e6cd33" stroke="'+mint+'"/>';
+ out+='<circle cx="'+X(r.estimate)+'" cy="'+y+'" r="5" fill="'+mint+'"/>'+line(X(r.exact),y-16,X(r.exact),y+16,gold,3);
+ out+=txt(X(.5),y+50,'● measured (box = 95% range)   ▎exact',muted);
+ return svg(760,175,out,'Trial results: Alice outcome counts and measured match with 95% range compared with the exact value');
+}
+window.TeleportViews={sphere,chart,circuit,trialsChart};
 })();

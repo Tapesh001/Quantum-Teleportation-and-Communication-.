@@ -78,3 +78,10 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
 @media(max-width:850px){.idea-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){.idea-grid{grid-template-columns:1fr}.glossary{grid-template-columns:1fr}.glossary dd{margin-bottom:8px}}
 .theory .idea{color:#d6e6ea}.theory .idea b{color:var(--mint)}
+
+/* S8: trials and loss */
+#trial-result svg{display:block;width:100%;height:auto;margin:8px 0}
+#trial-result p{margin:6px 0 0}
+#loss .sliders select{width:100%;margin-top:2px}
+#loss-result{margin-top:8px}
+@media(max-width:650px){#trial-result{overflow-x:auto}#trial-result svg{min-width:560px}}

@@ -6,6 +6,7 @@
 | Measurement and classical communication | [Browser engine](../frontend/engine.js) · [Browser controls](../frontend/app.js) | flipPatterns weights message errors; sendMessage draws one transmission; branches lists each received message and conditional correction |
 | Bloch spheres and circuit | [Visual components](../frontend/views.js) | sphere projects the vector and six poles; circuit draws the quantum and classical wires |
 | Fidelity and noise sweep | [Browser engine](../frontend/engine.js) · [Experiment controls](../frontend/app.js) | sixState and prediction; sweep evaluates the 101 resource settings |
+| Finite-shot trials and photon loss | [Browser engine](../frontend/engine.js) · [Trial chart](../frontend/views.js) | sampleTrials draws individual runs (seededRandom makes them reproducible); delivery combines channel loss and Bell-measurement fraction; trialsChart draws the result |
 | Independent and linked errors | [Browser engine](../frontend/engine.js) | calculate evaluates both models at equal per-bit error rate |
 | History and export | [Browser controls](../frontend/app.js) · [Browser engine](../frontend/engine.js) | record and loadHistory use browser localStorage; csv builds the 606-row export |
 | Application layout | [HTML](../frontend/index.html) · [Styles](../frontend/styles.css) | Semantic page sections and responsive navigation |

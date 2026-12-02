@@ -55,6 +55,33 @@ class BrowserEngineAgreement(unittest.TestCase):
             self.assertAlmostEqual(js['mean'], six_state(p, e, feed, model)[1], places=12)
             self.assertAlmostEqual(js['prediction'], prediction(p, e, model), places=12)
 
+    def run_node(self, code):
+        result = subprocess.run([NODE, '-e', "const E = require(process.argv[1]);" + code,
+                                 str(ROOT / 'frontend' / 'engine.js')],
+                                capture_output=True, text=True, check=True)
+        return json.loads(result.stdout)
+
+    def test_trials_agree_with_exact_fidelity(self):
+        settings = [dict(theta=90, phi=90, p=.2, e=.1, model='Independent', feed=True),
+                    dict(theta=37, phi=210, p=.55, e=.3, model='Linked', feed=True),
+                    dict(theta=120, phi=15, p=0, e=0, model='Independent', feed=False)]
+        out = self.run_node(f"const S={json.dumps(settings)};process.stdout.write(JSON.stringify("
+                            "S.map((s,i)=>E.sampleTrials(s,40000,E.seededRandom(11+i)))))")
+        for s, r in zip(settings, out):
+            exact = simulate(input_state(s['theta'], s['phi']), s['p'], s['e'], s['feed'], s['model'])['fidelity']
+            self.assertAlmostEqual(r['exact'], exact, places=12)
+            self.assertLess(abs(r['estimate'] - exact), 4 * r['sigma'] + 1e-9)
+            self.assertEqual(sum(r['outcomes']), 40000)
+            for count in r['outcomes']:  # each Alice outcome is 1/4 likely
+                self.assertLess(abs(count / 40000 - .25), .015)
+
+    def test_delivery(self):
+        out = self.run_node("process.stdout.write(JSON.stringify([E.delivery(0,1),E.delivery(10,.25),E.delivery(30,.5)]))")
+        self.assertAlmostEqual(out[0]['probability'], 1)
+        self.assertAlmostEqual(out[1]['probability'], .025)
+        self.assertAlmostEqual(out[1]['fibreKm'], 50)
+        self.assertAlmostEqual(out[2]['probability'], .0005)
+
     def test_report_values(self):
         js = self.run_js([[90, 90, .2, .1, True, 'Independent'], [90, 90, .6, .1, True, 'Independent']])
         self.assertAlmostEqual(js[0]['mean'], .7986666666666666, places=12)
