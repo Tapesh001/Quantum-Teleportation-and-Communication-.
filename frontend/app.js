@@ -4,7 +4,7 @@
 const {sphere,chart,circuit}=window.TeleportViews,engine=window.TeleportEngine;
 const $=id=>document.getElementById(id),form=$('settings');
 const pages={
- start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','beginner visual'],
+ start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','beginner walk visual'],
  overview:['Overview','Quantum teleportation','Compare Alice’s original qubit with Bob’s reconstructed state.','metrics visual jump protocol'],
  simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch details'],
  noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare visual details'],
@@ -47,7 +47,7 @@ function show(){
  $('comparison').innerHTML=table(['Pattern','Neither flips','Both flip','Input fidelity','Six-state mean'],Object.entries(data.models).map(([name,v])=>[name,((v.patterns['00']||0)*100).toFixed(1)+'%',((v.patterns['11']||0)*100).toFixed(1)+'%',v.fidelity.toFixed(6),v.mean.toFixed(6)]));
  $('numbers').innerHTML=table(['Input state','0','1','+','−','+i','−i'],[['Fidelity',...['0','1','+','-','+i','-i'].map(k=>f(active.values[k]))]])+'<p>Bob’s density matrix</p><pre>'+data.matrix.map(row=>row.join('      ')).join('\n')+'</pre><p>Measurement probabilities (00, 01, 10, 11): '+data.outcomes.map(f).join(' · ')+'</p>';
  $('sweepstatus').textContent='p = '+data.settings.p.toFixed(2)+'  ·  '+data.settings.model;
- showBeginner();
+ showBeginner();renderWalk();
 }
 const pct=x=>(100*x).toFixed(1)+'%';
 // Start page: plain-language controls mapped onto the same settings form.
@@ -74,6 +74,36 @@ function showBeginner(){
   +'<p class="say">'+say+'</p>'+note;
 }
 function setField(name,value){form.elements[name].value=value}
+// Guided walkthrough: five story steps mapped onto the eight circuit stages.
+const NAMES={'0,0':'Up |0⟩','180,0':'Down |1⟩','90,0':'+X |+⟩','90,180':'−X |−⟩','90,90':'+Y |+i⟩','90,270':'−Y |−i⟩'};
+let walk=0,walkSent=null,walkReceived=null;
+function walkDraw(){const outcome=Math.floor(Math.random()*4).toString(2).padStart(2,'0');walkSent=outcome;walkReceived=engine.sendMessage(data.settings,outcome).received}
+function renderWalk(){
+ if(!data||$('walk').hidden)return;
+ if(walkSent===null)walkDraw();
+ const {theta,phi,p,e,feed}=data.settings,q=Math.round(100*(1-p)),r=Math.round(100*(1-e));
+ const name=NAMES[theta%180===0?theta+',0':theta+','+((phi%360)+360)%360]||('θ = '+theta+'°, φ = '+phi+'°');
+ const sent=walkSent,received=walkReceived,fix=engine.CORRECTIONS[parseInt(received,2)],ok=sent===received;
+ const steps=[
+  ['Alice has a qubit',0,'Alice’s qubit (q0) holds the state you picked: <b>'+name+'</b>. She doesn’t need to know what it is, and if she simply measured it she would destroy most of the information.'],
+  ['Alice and Bob share an entangled pair',1,'Earlier, Alice and Bob each took one half of an entangled pair (q1 and q2). Entanglement quality is <b>'+q+'%</b>: '+(q===100?'a perfect Bell pair.':'part of the pair has been replaced by noise.')+' Bob’s half is already in his lab. From now on, only two ordinary bits will travel to him.'],
+  ['Alice measures',4,'Alice combines her qubit with her half of the pair (a CNOT, then an H gate) and measures both. She gets two bits. All four results, 00, 01, 10 and 11, are equally likely, so the bits alone reveal nothing about the state. This time she got <b>'+sent+'</b>.'],
+  ['Alice sends two ordinary bits',5,'Alice sends <b>'+sent+'</b> to Bob over a normal channel such as a phone call or the internet, which is never faster than light. Message reliability is <b>'+r+'%</b>. This time Bob received <b>'+received+'</b>'+(ok?', intact.':', so a bit flipped on the way!')],
+  ['Bob fixes his qubit',7,!feed?'Bob ignores the message, so he cannot know which fix to apply. Averaged over Alice’s four possible results, his qubit is completely random.'
+   :'The bits tell Bob which fix to apply: <b>'+fix+'</b>. '+(!ok?'Because a bit flipped, he applied the wrong fix, so this run fails. That is why message reliability matters.'
+   :p===0?'Bob’s qubit is now exactly Alice’s state. Alice’s original is gone: the state moved, it was not copied.'
+   :'The fix is the right one, but the noisy pair means Bob’s qubit only partly matches. Averaged over all runs, this state scores '+pct(data.fidelity)+'.')]
+ ];
+ const [title,stage,text]=steps[walk];
+ $('walk-count').textContent='Step '+(walk+1)+' of '+steps.length;
+ $('walk-dots').innerHTML=steps.map((_,i)=>'<span class="'+(i===walk?'on':i<walk?'done':'')+'"></span>').join('');
+ $('walk-title').textContent=title;$('walk-text').innerHTML=text;
+ $('walk-circuit').innerHTML=circuit(feed,received,stage);
+ $('walk-back').disabled=walk===0;$('walk-next').textContent=walk===steps.length-1?'Start again':'Next →';
+}
+$('walk-next').onclick=()=>{if(walk===4){walk=0;walkDraw()}else walk++;renderWalk()};
+$('walk-back').onclick=()=>{if(walk>0)walk--;renderWalk()};
+$('walk-again').onclick=()=>{walk=0;walkDraw();renderWalk()};
 document.querySelectorAll('.state-picks button').forEach(b=>b.onclick=()=>{pause(true);setField('theta',b.dataset.theta);setField('phi',b.dataset.phi);calculate()});
 $('quality').oninput=()=>{pause(true);$('quality-out').textContent=$('quality').value+'%';setField('p',(1-$('quality').value/100).toFixed(2));calculate()};
 $('reliability').oninput=()=>{pause(true);$('reliability-out').textContent=$('reliability').value+'%';setField('e',(1-$('reliability').value/100).toFixed(2));calculate()};

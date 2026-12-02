@@ -35,3 +35,12 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
 .verdict.bad{border-color:#7a434b}.verdict.bad .score strong{color:#ff9d9d}.verdict.bad .fill{background:#ff9d9d}
 .verdict .hint{margin-top:8px}
 @media(max-width:650px){.state-picks{grid-template-columns:repeat(3,minmax(0,1fr))}.sliders{grid-template-columns:1fr}}
+
+/* Guided walkthrough */
+.walk h3{margin:6px 0 4px;color:var(--mint);font-size:1.15rem}
+.walk p{margin:0 0 10px;max-width:90ch;line-height:1.6}
+.walk-dots{display:flex;gap:6px;margin-bottom:6px}
+.walk-dots span{width:28px;height:5px;border-radius:3px;background:#2b4050}
+.walk-dots span.done{background:#3d8f80}.walk-dots span.on{background:var(--mint)}
+#walk-circuit svg{display:block;width:100%;height:auto}
+@media(max-width:650px){#walk-circuit{overflow-x:auto}#walk-circuit svg{min-width:540px}}
