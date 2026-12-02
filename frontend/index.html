@@ -22,6 +22,14 @@
 <div id="verdict" class="verdict" aria-live="polite"></div>
 <div class="actions"><a href="#simulator" class="soft">Advanced controls (θ, φ, p, e) →</a><a href="#theory" class="soft">How does this work?</a></div>
 </section>
+<section id="walk" class="card walk">
+<div class="bar"><h2>Watch it step by step</h2><span id="walk-count" class="hint"></span></div>
+<div class="walk-dots" id="walk-dots" aria-hidden="true"></div>
+<h3 id="walk-title"></h3>
+<p id="walk-text" aria-live="polite"></p>
+<div id="walk-circuit"></div>
+<div class="actions"><button type="button" class="soft" id="walk-back">← Back</button><button type="button" class="primary" id="walk-next">Next →</button><button type="button" class="soft" id="walk-again">Run it again</button></div>
+</section>
 <section id="metrics" class="metrics"></section>
 <section id="visual" class="card"><div class="bar"><h2>State transfer</h2><button id="rotate" class="soft">Align views</button></div><div class="globes"><figure><figcaption><i></i>Alice <small>Original input · reference</small></figcaption><canvas id="alice" aria-label="Alice's input Bloch sphere"></canvas><output id="avec"></output></figure><figure><figcaption><i class="amber"></i>Bob <small>Output state</small></figcaption><canvas id="bob" aria-label="Bob's output Bloch sphere"></canvas><output id="bvec"></output></figure></div></section>
 <section id="jump" class="actions"><a href="#simulator" class="primary">Open state simulator →</a><a href="#noise" class="soft">Explore noise</a></section>
