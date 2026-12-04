@@ -1,0 +1,450 @@
+WEBVTT
+
+1
+00:00:00.800 --> 00:00:05.536
+How does the Teleportation Lab work? In this video, we'll walk through the idea, the
+
+2
+00:00:05.536 --> 00:00:07.115
+software, and what we found.
+
+3
+00:00:09.133 --> 00:00:11.053
+Alice wants to send Bob a qubit.
+
+4
+00:00:11.503 --> 00:00:15.932
+Her qubit is in an unknown state, which we can picture as an arrow on the Bloch
+
+5
+00:00:15.932 --> 00:00:16.324
+sphere.
+
+6
+00:00:16.774 --> 00:00:21.580
+If she measures it, she only gets a zero or a one, and the rest of the information
+
+7
+00:00:21.580 --> 00:00:22.342
+is destroyed.
+
+8
+00:00:22.792 --> 00:00:26.376
+And she can't simply copy it. Quantum states cannot be cloned.
+
+9
+00:00:26.826 --> 00:00:32.414
+Teleportation solves this with one shared entangled pair and two ordinary bits. The
+
+10
+00:00:32.414 --> 00:00:35.039
+state moves to Bob. It is never copied.
+
+11
+00:00:37.033 --> 00:00:38.932
+Teleportation takes four steps.
+
+12
+00:00:39.382 --> 00:00:44.367
+First, Alice and Bob share an entangled pair, prepared in advance. Each of them
+
+13
+00:00:44.367 --> 00:00:45.313
+holds one half.
+
+14
+00:00:45.763 --> 00:00:50.547
+Second, Alice combines her qubit with her half of the pair, and measures both. She
+
+15
+00:00:50.547 --> 00:00:53.230
+gets one of four results, each equally likely.
+
+16
+00:00:53.680 --> 00:00:58.675
+Third, she sends those two bits to Bob over an ordinary channel, like a phone call.
+
+17
+00:00:58.675 --> 00:01:00.720
+Nothing travels faster than light.
+
+18
+00:01:01.170 --> 00:01:06.578
+Fourth, the bits tell Bob which of four simple fixes to apply. After the fix, his
+
+19
+00:01:06.578 --> 00:01:08.914
+qubit holds Alice's original state.
+
+20
+00:01:09.364 --> 00:01:13.311
+Alice's original is used up. The state is moved, not copied.
+
+21
+00:01:15.300 --> 00:01:19.780
+Real links are never perfect. Our project studies two things that can go wrong.
+
+22
+00:01:20.230 --> 00:01:25.397
+First, the entangled pair can be noisy. We call the noise level p. In the app,
+
+23
+00:01:25.397 --> 00:01:27.782
+entanglement quality is one minus p.
+
+24
+00:01:28.232 --> 00:01:33.567
+Second, Alice's bits can flip on the way, either on their own, or both together. We
+
+25
+00:01:33.567 --> 00:01:38.131
+call this error rate e. In the app, message reliability is one minus e.
+
+26
+00:01:38.581 --> 00:01:43.766
+We score the result with fidelity: how closely Bob's qubit matches Alice's. One
+
+27
+00:01:43.766 --> 00:01:48.032
+hundred percent is perfect. Fifty percent is just a random guess.
+
+28
+00:01:48.482 --> 00:01:53.875
+The key line is two thirds, or sixty-six point seven percent. Below it, Alice could
+
+29
+00:01:53.875 --> 00:01:59.267
+simply measure her qubit and phone Bob a description, so teleportation has lost its
+
+30
+00:01:59.267 --> 00:01:59.917
+advantage.
+
+31
+00:02:01.933 --> 00:02:05.005
+Here's what the software does every time you move a slider.
+
+32
+00:02:05.455 --> 00:02:07.631
+It builds Alice's state from two angles.
+
+33
+00:02:08.081 --> 00:02:12.561
+It splits the noisy pair into a perfect Bell pair, plus four noise branches.
+
+34
+00:02:13.011 --> 00:02:17.726
+It stores all three qubits as eight complex numbers, and applies Alice's gates.
+
+35
+00:02:18.176 --> 00:02:22.997
+It follows all four measurement outcomes at once, each with its exact probability.
+
+36
+00:02:23.447 --> 00:02:25.964
+It adds every possible pattern of bit flips.
+
+37
+00:02:26.414 --> 00:02:31.440
+Then it applies Bob's fix, builds his density matrix, and computes the fidelity for
+
+38
+00:02:31.440 --> 00:02:32.409
+six test states.
+
+39
+00:02:32.859 --> 00:02:37.867
+Because every branch is included exactly, the answer never depends on luck, and it
+
+40
+00:02:37.867 --> 00:02:40.859
+matches the theoretical formula almost perfectly.
+
+41
+00:02:42.817 --> 00:02:48.129
+This is the Teleportation Lab. It runs in any web browser, with nothing to install.
+
+42
+00:02:48.817 --> 00:02:53.867
+Step one: pick the state Alice wants to send. Each button is one direction of the
+
+43
+00:02:53.867 --> 00:02:56.049
+qubit's arrow. Let's choose plus Y.
+
+44
+00:02:56.750 --> 00:03:01.805
+Next, entanglement quality. This is how perfect the shared pair is. Let's lower it
+
+45
+00:03:01.805 --> 00:03:02.915
+to eighty percent.
+
+46
+00:03:03.617 --> 00:03:08.859
+Then, message reliability: the chance that each bit arrives unchanged. Let's set it
+
+47
+00:03:08.859 --> 00:03:09.996
+to ninety percent.
+
+48
+00:03:10.684 --> 00:03:15.446
+Bob now matches seventy-five point six percent for this state, and seventy-nine
+
+49
+00:03:15.446 --> 00:03:20.450
+point nine percent on average. That's better than the sixty-six point seven percent
+
+50
+00:03:20.450 --> 00:03:21.415
+classical limit.
+
+51
+00:03:22.117 --> 00:03:27.262
+But make the pair much noisier, and the score drops below that limit. Teleportation
+
+52
+00:03:27.262 --> 00:03:28.688
+has lost its advantage.
+
+53
+00:03:31.483 --> 00:03:35.558
+The walkthrough shows the protocol one step at a time, using your settings.
+
+54
+00:03:36.250 --> 00:03:39.578
+Alice and Bob each hold one half of an entangled pair.
+
+55
+00:03:40.283 --> 00:03:44.507
+Alice combines her qubit with her half, measures, and gets two random bits.
+
+56
+00:03:45.216 --> 00:03:50.453
+The two bits travel over an ordinary channel. With ninety percent reliability, a bit
+
+57
+00:03:50.453 --> 00:03:51.637
+can sometimes flip.
+
+58
+00:03:52.350 --> 00:03:57.291
+Bob uses the bits to choose his fix. If a bit flipped, he picks the wrong one, and
+
+59
+00:03:57.291 --> 00:03:58.195
+that run fails.
+
+60
+00:03:59.183 --> 00:04:03.727
+The noise laboratory sweeps the noise, and compares two kinds of message errors.
+
+61
+00:04:04.416 --> 00:04:09.270
+The green line is for bits that flip on their own. The purple dashed line is for
+
+62
+00:04:09.270 --> 00:04:14.123
+bits that flip together. The gold dashed line is the two-thirds classical limit.
+
+63
+00:04:14.816 --> 00:04:20.000
+Now we raise the pair noise from zero to one. The gold dot follows the calculation.
+
+64
+00:04:20.716 --> 00:04:25.585
+Both curves fall in a straight line. At full noise, Bob's qubit is completely
+
+65
+00:04:25.585 --> 00:04:27.671
+random, so the score is one half.
+
+66
+00:04:28.733 --> 00:04:30.141
+Now, our key finding.
+
+67
+00:04:30.591 --> 00:04:35.358
+We give each bit the same ten percent chance of flipping, and compare two cases:
+
+68
+00:04:35.358 --> 00:04:39.231
+bits that flip independently, and bits that always flip together.
+
+69
+00:04:39.681 --> 00:04:45.204
+At a pair noise of zero point six, independent errors give zero point six four nine,
+
+70
+00:04:45.204 --> 00:04:46.913
+below the classical limit.
+
+71
+00:04:47.363 --> 00:04:51.054
+Linked errors give zero point six seven three. That's above it.
+
+72
+00:04:51.504 --> 00:04:56.812
+Why? Flipping both bits acts like a Y error, and the plus and minus Y states survive
+
+73
+00:04:56.812 --> 00:05:01.424
+it. A single test state would hide this, so you must test several states.
+
+74
+00:05:03.583 --> 00:05:08.991
+Run many teleportations works like a real experiment. Each run either passes or
+
+75
+00:05:08.991 --> 00:05:10.154
+fails Bob's test.
+
+76
+00:05:10.850 --> 00:05:15.729
+With one hundred runs, the measured score is rough, with a wide range around the
+
+77
+00:05:15.729 --> 00:05:16.461
+exact value.
+
+78
+00:05:17.150 --> 00:05:22.030
+With ten thousand runs, the range is much narrower, and sits right on the exact
+
+79
+00:05:22.030 --> 00:05:22.462
+answer.
+
+80
+00:05:23.650 --> 00:05:28.834
+Real photons also get lost. This card shows how often a state actually arrives.
+
+81
+00:05:29.550 --> 00:05:34.124
+At twenty decibels, about a hundred kilometres of fibre, only one percent of
+
+82
+00:05:34.124 --> 00:05:37.614
+attempts arrive. But each delivered state is just as good.
+
+83
+00:05:38.317 --> 00:05:43.168
+And if Alice can identify only one of the four Bell outcomes, as in the nineteen
+
+84
+00:05:43.168 --> 00:05:47.170
+ninety-seven experiment, delivery drops by another factor of four.
+
+85
+00:05:48.183 --> 00:05:53.120
+The Theory page explains everything in plain language, with a sixty-second summary
+
+86
+00:05:53.120 --> 00:05:54.263
+and short chapters.
+
+87
+00:05:54.950 --> 00:05:58.257
+Hover over any dotted word to see a simple definition.
+
+88
+00:06:00.100 --> 00:06:03.087
+So how is the software built, and how do we know it's right?
+
+89
+00:06:03.537 --> 00:06:08.828
+The pages you click on use a simulation engine that runs entirely in your browser.
+
+90
+00:06:09.278 --> 00:06:14.244
+The original Python engine is kept as an independent reference, and the two must
+
+91
+00:06:14.244 --> 00:06:16.169
+agree to twelve decimal places.
+
+92
+00:06:16.619 --> 00:06:21.406
+Ten automated tests check the ideal case, the formula, the physics, and both
+
+93
+00:06:21.406 --> 00:06:21.910
+engines.
+
+94
+00:06:22.360 --> 00:06:27.565
+On every change, GitHub runs the tests, and only then publishes the live website.
+
+95
+00:06:28.015 --> 00:06:32.218
+So it needs no installation, works offline, and keeps your history private.
+
+96
+00:06:34.233 --> 00:06:38.329
+Finally, how does the model connect to the nineteen ninety-seven experiment?
+
+97
+00:06:38.779 --> 00:06:41.680
+The paper reports a seventy percent dip visibility,
+
+98
+00:06:42.130 --> 00:06:47.143
+which it equates with the quality of the teleported photon, like Bob's arrow being
+
+99
+00:06:47.143 --> 00:06:48.487
+zero point seven long.
+
+100
+00:06:48.937 --> 00:06:52.564
+In our model, that matches a pair noise of about zero point three,
+
+101
+00:06:53.014 --> 00:06:57.003
+giving a fidelity of about eighty-five percent, well above two thirds.
+
+102
+00:06:57.453 --> 00:07:02.425
+It's only a rough estimate, not a fit. You can try it with the nineteen ninety-seven
+
+103
+00:07:02.425 --> 00:07:03.490
+experiment button.
+
+104
+00:07:05.500 --> 00:07:07.079
+Here are the results at a glance.
+
+105
+00:07:07.529 --> 00:07:09.940
+A perfect setup gives a fidelity of one.
+
+106
+00:07:10.390 --> 00:07:13.291
+Without Alice's bits, Bob gets only one half.
+
+107
+00:07:13.741 --> 00:07:17.133
+Moderate noise gives about zero point eight. Still useful.
+
+108
+00:07:17.583 --> 00:07:19.631
+High noise drops below two thirds.
+
+109
+00:07:20.081 --> 00:07:22.662
+Linked errors, at the same noise, stay above it.
+
+110
+00:07:23.112 --> 00:07:27.016
+And the nineteen ninety-seven estimate sits at zero point eight five.
+
+111
+00:07:29.033 --> 00:07:34.493
+Try the Teleportation Lab yourself. Open the link, or scan the code. It runs in any
+
+112
+00:07:34.493 --> 00:07:37.716
+browser, even on your phone. Thanks for watching.
+
