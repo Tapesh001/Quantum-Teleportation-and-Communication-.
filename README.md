@@ -20,6 +20,10 @@
 </p>
 
 <p align="center">
+  <a href="https://tapesh001.github.io/Quantum-Teleportation-and-Communication-./#video"><img src="https://img.shields.io/badge/🎬%20Watch%20the%20video%20tour-7%20min%2C%20narrated-ffc86b?style=for-the-badge&labelColor=0b1824" alt="Watch the 7-minute video tour"></a>
+</p>
+
+<p align="center">
   <img src="docs/demo.gif" alt="Choosing a state and lowering entanglement quality changes Bob’s match score live" width="820">
 </p>
 
@@ -64,7 +68,7 @@ Real links are never perfect. This lab models the **two things that go wrong**:
 <td width="50%" valign="top">
 
 ### ▶ Start here
-Six big state buttons, two plain-language sliders and a live verdict: *perfect*, *better than classical* or *no quantum advantage*. Includes a **1997 experiment** preset based on the paper.
+Six big state buttons, two plain-language sliders and a live verdict: *perfect*, *better than classical* or *no quantum advantage*. Includes a **1997 experiment** preset based on the paper, and a **🎬 7-minute narrated video tour** with chapters and subtitles.
 
 </td>
 <td width="50%" valign="top">
@@ -128,6 +132,7 @@ A 60-second summary, short chapters with reading times, the paper’s evidence, 
 | Page | What you can investigate |
 | --- | --- |
 | **Start here** | Pick a state, set the two sliders, read the verdict, and step through the protocol. |
+| **Video tour** | A narrated 7-minute walk through the project, with clickable chapters and subtitles. |
 | **Overview** | Input fidelity, six-state mean, resource mixing, the circuit, and Alice’s and Bob’s Bloch spheres. |
 | **State simulator** | Any θ and φ, exact p and e, Bob’s corrections on or off, the density matrix and every received-message branch. |
 | **Noise laboratory** | Noise sweep, independent vs linked errors, many-run trials, photon loss and CSV export. |

@@ -4,14 +4,15 @@
 const {sphere,chart,circuit,trialsChart}=window.TeleportViews,engine=window.TeleportEngine;
 const $=id=>document.getElementById(id),form=$('settings');
 const pages={
- start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','beginner walk visual'],
+ start:['Start here','Teleport a qubit','Pick a state, choose how good the connection is, and see how well Bob receives it.','tourcta beginner walk visual'],
+ video:['Video tour','Watch how the lab works','A narrated 7-minute tour of the project, the software and the results.','videotour'],
  overview:['Overview','Quantum teleportation','Compare Alice’s original qubit with Bob’s reconstructed state.','metrics visual jump protocol'],
  simulator:['State simulator','State simulator','Set the input, apply a channel, and inspect the state Bob receives.','controls metrics visual protocol branch trials details'],
  noise:['Noise laboratory','Noise laboratory','Compare the effect of independent and linked message errors at the same bit-error rate.','controls metrics noiseplot compare trials loss visual details'],
  history:['History','Experiment history','Review earlier runs, sweeps, and exports saved in this browser.','history'],
  theory:['Theory','Protocol and model','The physics and assumptions behind this experiment.','notes']
 };
-const icons=['<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
+const icons=['<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>','<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-3v10l-4-3"/>','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>','<circle cx="12" cy="12" r="9"/><path d="M5 17l12-12m-5 0h5v5"/>','<path d="M3 20h18M5 15l4-7 5 5 6-9"/>','<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>','<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>'];
 document.querySelector('nav').innerHTML=Object.entries(pages).map(([id,[label]],i)=>'<a href="#'+id+'"><svg viewBox="0 0 24 24">'+icons[i]+'</svg>'+label+'</a>').join('');
 let page='',data=null,angle=0,rotate=false,previous=0;
 let cursor=null,running=false,sequence=0,historyPage=0,requestId=0;
@@ -76,6 +77,14 @@ function showBeginner(){
   +'<p class="say">'+say+'</p>'+note;
 }
 function setField(name,value){form.elements[name].value=value}
+// Video tour: chapter list that jumps through the video and follows playback.
+const CHAPTERS=[[0,"Introduction"],[8.5,"The idea"],[36.4,"The protocol in four steps"],[74.7,"Two things that go wrong"],[121.3,"Inside the software"],[162.3,"Start page"],[210.9,"Step-by-step walkthrough"],[238.6,"Noise laboratory"],[268.1,"Key finding"],[302.8,"Run many teleportations"],[322.9,"Photon loss"],[347.6,"Theory and glossary"],[359.5,"How it is built and checked"],[393.6,"Link to the 1997 paper"],[424.9,"Results at a glance"],[448.4,"Try it yourself"]];
+const tour=$('tour-video'),fmtTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+$('tour-chapters').innerHTML=CHAPTERS.map(([t,n],i)=>'<li><button type="button" data-i="'+i+'"><span>'+fmtTime(t)+'</span>'+n+'</button></li>').join('');
+$('tour-chapters').onclick=e=>{const b=e.target.closest('button');if(!b)return;tour.currentTime=CHAPTERS[b.dataset.i][0]+0.05;tour.play().catch(()=>{})};
+tour.addEventListener('timeupdate',()=>{let k=0;CHAPTERS.forEach(([t],i)=>{if(tour.currentTime>=t)k=i});
+ document.querySelectorAll('#tour-chapters button').forEach((b,i)=>b.classList.toggle('on',i===k))});
+tour.querySelector('source').addEventListener('error',()=>{$('tour-offline').hidden=false});
 // Finite-shot trials: results are kept only while the settings stay the same.
 let trials=null;
 const settingsKey=s=>[s.theta,s.phi,s.p,s.e,s.model,s.feed].join('|');
@@ -155,6 +164,7 @@ function loadHistory(){try{
  }catch(e){error(e.message)}}
 function route(){
  pause();const requested=location.hash.slice(1),chapter=document.querySelector('#notes details[id="'+CSS.escape(requested)+'"]'),guide=!!chapter;page=guide?'theory':Object.hasOwn(pages,requested)?requested:'start';
+ if(page!=='video')$('tour-video').pause();
  const [label,title,sub,list]=pages[page];$('crumb').textContent=label;$('heading').textContent=title;$('subtitle').textContent=sub;
  document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('active',a.hash==='#'+page);a.setAttribute('aria-current',a.hash==='#'+page?'page':'false')});
  document.querySelectorAll('.content>section').forEach(s=>s.hidden=true);

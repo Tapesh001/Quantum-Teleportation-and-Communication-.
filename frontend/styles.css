@@ -85,3 +85,20 @@ input[type=range]{width:100%;accent-color:var(--mint);padding:0;background:none;
 #loss .sliders select{width:100%;margin-top:2px}
 #loss-result{margin-top:8px}
 @media(max-width:650px){#trial-result{overflow-x:auto}#trial-result svg{min-width:560px}}
+
+/* Video tour */
+.tour-cta{padding:0}
+.tour-cta a{display:flex;align-items:center;gap:16px;padding:14px 18px;color:var(--text);text-decoration:none;border-radius:inherit}
+.tour-cta a:hover{background:#12303b}
+.tour-cta .play{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--mint);color:#06121b;font-size:17px;padding-left:3px}
+.tour-cta b{display:block;color:var(--mint)}.tour-cta small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tour{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(220px,1fr);gap:22px;align-items:start}
+.tour video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;border:1px solid var(--line)}
+.tour-player .hint{margin:10px 0 0}.tour-player .hint a{color:var(--mint)}
+.tour-chapters h2{margin:0 0 8px}
+.tour-chapters ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.tour-chapters button{width:100%;display:flex;gap:12px;text-align:left;background:none;border:1px solid transparent;color:var(--text);padding:7px 10px;border-radius:8px;font-size:14px}
+.tour-chapters button span{flex:none;width:38px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tour-chapters button:hover{background:#12303b}
+.tour-chapters button.on{border-color:var(--mint);background:#123a3a}.tour-chapters button.on span{color:var(--mint)}
+@media(max-width:900px){.tour{grid-template-columns:1fr}.tour-chapters ol{max-height:none}}
